@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>斐波那契数列计算器</title>
+    <title>江湖志 - 武侠文字MUD游戏</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
     <script>
@@ -11,12 +11,14 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#3B82F6',
-                        secondary: '#10B981',
-                        neutral: '#1F2937',
+                        primary: '#8B4513',
+                        secondary: '#CD5C5C',
+                        accent: '#DAA520',
+                        paper: '#F5F1E6',
+                        ink: '#2D2320'
                     },
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        wuxia: ['"Ma Shan Zheng"', '"Noto Serif SC"', 'serif'],
                     },
                 }
             }
@@ -24,140 +26,727 @@
     </script>
     <style type="text/tailwindcss">
         @layer utilities {
-            .content-auto {
-                content-visibility: auto;
+            .bg-paper-texture {
+                background-image: url('https://picsum.photos/id/106/1000/1000?grayscale&blur=2');
+                background-blend-mode: overlay;
             }
-            .card-shadow {
-                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            .scrollbox {
+                background-image: url('https://picsum.photos/id/175/200/800?grayscale');
+                background-size: cover;
+                background-position: center;
+                background-blend-mode: overlay;
+            }
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .border-pattern {
+                background-image: repeating-linear-gradient(45deg, #8B4513, #8B4513 5px, transparent 5px, transparent 25px);
             }
         }
     </style>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-xl p-6 card-shadow transition-all duration-300 hover:shadow-lg">
-        <div class="text-center mb-6">
-            <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-neutral mb-2">
-                <i class="fa fa-calculator text-primary mr-2"></i>斐波那契数列计算器
-            </h1>
-            <p class="text-gray-500">输入一个整数，计算对应项的斐波那契数值</p>
-        </div>
-        
-        <div class="space-y-4">
-            <div>
-                <label for="number" class="block text-sm font-medium text-gray-700 mb-1">请输入一个整数:</label>
+<body class="bg-paper bg-paper-texture min-h-screen text-ink">
+    <!-- 游戏容器 -->
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <!-- 游戏标题 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-wuxia text-primary text-shadow mb-2">江湖志</h1>
+            <p class="text-gray-600 italic">一柄剑，一壶酒，快意恩仇走江湖</p>
+            <div class="w-full h-1 bg-primary/30 my-4"></div>
+        </header>
+
+        <!-- 游戏主区域 -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- 左侧：游戏信息区 -->
+            <div class="lg:w-2/3">
+                <!-- 场景描述 -->
+                <div class="scrollbox bg-paper/90 rounded-lg p-6 border-2 border-primary/50 mb-6 h-[400px] overflow-y-auto relative">
+                    <div class="absolute top-2 right-4 text-xs text-gray-500">
+                        <span id="game-time">时辰：辰时</span>
+                    </div>
+                    <div id="game-output" class="font-wuxia text-lg leading-relaxed">
+                        <p class="mb-4">欢迎来到《江湖志》的世界！这里是一个快意恩仇的武侠江湖，你可以拜入名门正派，也可加入魔教邪派，更能独自行走江湖，成为一代传奇。</p>
+                        <p class="mb-4">请先创建你的江湖身份：</p>
+                        <div id="creation-form" class="space-y-4 mt-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">姓名：</label>
+                                <input type="text" id="player-name" placeholder="请输入你的江湖名号" 
+                                    class="bg-paper border border-primary/30 rounded px-3 py-1 w-full focus:outline-none focus:border-accent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">性别：</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="gender" value="男" checked class="mr-1"> 男
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="gender" value="女" class="mr-1"> 女
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">初始门派：</label>
+                                <select id="player-school" class="bg-paper border border-primary/30 rounded px-3 py-1 w-full focus:outline-none focus:border-accent">
+                                    <option value="无">暂无门派（自由人）</option>
+                                    <option value="武当">武当派（太极正宗）</option>
+                                    <option value="少林">少林寺（禅宗武学）</option>
+                                    <option value="峨眉">峨眉派（巾帼英雌）</option>
+                                    <option value="丐帮">丐帮（江湖第一大帮）</option>
+                                    <option value="魔教">日月神教（行事乖张）</option>
+                                </select>
+                            </div>
+                            <button id="create-character" class="bg-primary hover:bg-primary/80 text-white px-4 py-2 rounded transition-colors font-wuxia">
+                                踏入江湖
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 玩家输入 -->
                 <div class="flex">
-                    <input 
-                        type="number" 
-                        id="number" 
-                        min="0" 
-                        class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-200"
-                        placeholder="例如: 10"
-                    >
-                    <button 
-                        id="calculateBtn" 
-                        class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-r-lg transition duration-200 font-medium"
-                    >
-                        计算
+                    <input type="text" id="player-input" placeholder="输入指令（如：help查看帮助）" 
+                        class="flex-1 bg-paper border-2 border-primary/50 rounded-l-lg px-4 py-2 focus:outline-none focus:border-accent">
+                    <button id="submit-command" class="bg-primary hover:bg-primary/80 text-white px-6 py-2 rounded-r-lg transition-colors">
+                        <i class="fa fa-paper-plane mr-1"></i> 执行
                     </button>
                 </div>
+                <div class="text-xs text-gray-500 mt-2">常用指令：look(查看), train(修炼), task(接任务), inventory(背包), quit(退出)</div>
             </div>
-            
-            <div id="result" class="hidden p-4 rounded-lg border transition-all duration-300">
-                <h2 class="font-semibold text-neutral mb-1">计算结果:</h2>
-                <p id="resultText" class="text-lg"></p>
-            </div>
-            
-            <div id="error" class="hidden p-4 bg-red-50 text-red-600 rounded-lg border border-red-200">
-                <p><i class="fa fa-exclamation-circle mr-1"></i> <span id="errorText"></span></p>
+
+            <!-- 右侧：玩家状态 -->
+            <div class="lg:w-1/3">
+                <!-- 玩家信息卡 -->
+                <div class="bg-paper/90 rounded-lg p-5 border-2 border-primary/50 mb-6">
+                    <h2 class="text-xl font-wuxia text-center text-primary border-b border-primary/20 pb-2 mb-4">
+                        <i class="fa fa-user-circle mr-2"></i>玩家信息
+                    </h2>
+                    <div id="player-stats" class="hidden space-y-2">
+                        <div class="flex justify-between">
+                            <span>姓名：</span>
+                            <span id="stat-name" class="font-semibold">无名之辈</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>门派：</span>
+                            <span id="stat-school" class="font-semibold">无</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>等级：</span>
+                            <span id="stat-level" class="font-semibold">1 (初学乍练)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>内力：</span>
+                            <span id="stat-force" class="font-semibold">10/10</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>体力：</span>
+                            <span id="stat-stamina" class="font-semibold">20/20</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>武功：</span>
+                            <span id="stat-skills" class="font-semibold">基本拳脚 (初学)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>银两：</span>
+                            <span id="stat-money" class="font-semibold">50两</span>
+                        </div>
+                    </div>
+                    <div id="stats-placeholder" class="text-center py-6 text-gray-500">
+                        请先创建你的角色
+                    </div>
+                </div>
+
+                <!-- 快捷操作 -->
+                <div class="bg-paper/90 rounded-lg p-5 border-2 border-primary/50">
+                    <h2 class="text-xl font-wuxia text-center text-primary border-b border-primary/20 pb-2 mb-4">
+                        <i class="fa fa-bolt mr-2"></i>快捷操作
+                    </h2>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button class="quick-action bg-primary/10 hover:bg-primary/20 py-2 rounded transition-colors" data-command="look">
+                            <i class="fa fa-eye mr-1"></i> 查看
+                        </button>
+                        <button class="quick-action bg-primary/10 hover:bg-primary/20 py-2 rounded transition-colors" data-command="train">
+                            <i class="fa fa-book mr-1"></i> 修炼
+                        </button>
+                        <button class="quick-action bg-primary/10 hover:bg-primary/20 py-2 rounded transition-colors" data-command="task">
+                            <i class="fa fa-flag mr-1"></i> 任务
+                        </button>
+                        <button class="quick-action bg-primary/10 hover:bg-primary/20 py-2 rounded transition-colors" data-command="inventory">
+                            <i class="fa fa-briefcase mr-1"></i> 背包
+                        </button>
+                        <button class="quick-action bg-primary/10 hover:bg-primary/20 py-2 rounded transition-colors" data-command="skills">
+                            <i class="fa fa-sword mr-1"></i> 武功
+                        </button>
+                        <button class="quick-action bg-primary/10 hover:bg-primary/20 py-2 rounded transition-colors" data-command="map">
+                            <i class="fa fa-map mr-1"></i> 地图
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
-        
-        <div class="mt-6 pt-4 border-t border-gray-100 text-sm text-gray-500 text-center">
-            <p>基于C++程序转换的网页应用</p>
-        </div>
+
+        <!-- 游戏 Footer -->
+        <footer class="mt-10 text-center text-gray-500 text-sm">
+            <div class="w-full h-1 bg-primary/30 my-4"></div>
+            <p>江湖志 &copy; 2023 - 一款基于武侠小说的文字MUD游戏</p>
+            <p class="mt-1">输入 "help" 查看完整指令列表 | 输入 "save" 保存游戏进度</p>
+        </footer>
     </div>
 
     <script>
-        // 将C++的fibonacci函数转换为JavaScript
-        function fibonacci(n) {
-            if (n <= 0) return 0;
-            else if (n === 1) return 1;
-            else return fibonacci(n - 1) + fibonacci(n - 2);
-        }
-        
-        // 优化版本（迭代方式，处理更大的数值）
-        function fibonacciOptimized(n) {
-            if (n <= 0) return 0;
-            if (n === 1) return 1;
-            
-            let a = 0, b = 1, c;
-            for (let i = 2; i <= n; i++) {
-                c = a + b;
-                a = b;
-                b = c;
+        // 游戏核心数据
+        const gameData = {
+            player: {
+                name: "",
+                gender: "男",
+                school: "无",
+                level: 1,
+                levelName: "初学乍练",
+                force: 10,
+                maxForce: 10,
+                stamina: 20,
+                maxStamina: 20,
+                skills: [
+                    { name: "基本拳脚", level: 1, experience: 0, maxExperience: 10 }
+                ],
+                money: 50,
+                inventory: [],
+                location: "新手村",
+                tasks: []
+            },
+            time: {
+                hour: 7, // 辰时
+                getTimeString() {
+                    const hours = ["子时", "丑时", "寅时", "卯时", "辰时", "巳时", 
+                                  "午时", "未时", "申时", "酉时", "戌时", "亥时"];
+                    return `时辰：${hours[this.hour]}`;
+                }
+            },
+            locations: {
+                "新手村": {
+                    description: "这是一个宁静的小村庄，是许多江湖新秀踏入江湖的起点。村口有一家小酒馆，几位村民正在闲聊。西边是通往城镇的路，东边是一片小树林。",
+                    npcs: ["村长", "酒馆老板", "铁匠"],
+                    exits: ["西 -> 青石镇", "东 -> 小树林"]
+                },
+                "青石镇": {
+                    description: "一个热闹的小镇，镇上有各种商铺和客栈，是附近地区的贸易中心。镇中心有一个公告栏，上面贴着各种江湖任务。",
+                    npcs: ["杂货商", "客栈老板", "捕头"],
+                    exits: ["东 -> 新手村", "南 -> 官道"]
+                },
+                "小树林": {
+                    description: "一片茂密的小树林，偶尔有野兽出没，是新手练习武功的好地方。林中隐约可见一条小路。",
+                    npcs: ["野兔", "野狼"],
+                    exits: ["西 -> 新手村"]
+                }
+            },
+            isInitialized: false
+        };
+
+        // DOM 元素
+        const gameOutput = document.getElementById('game-output');
+        const playerInput = document.getElementById('player-input');
+        const submitCommand = document.getElementById('submit-command');
+        const createCharacter = document.getElementById('create-character');
+        const playerStats = document.getElementById('player-stats');
+        const statsPlaceholder = document.getElementById('stats-placeholder');
+        const gameTime = document.getElementById('game-time');
+        const quickActions = document.querySelectorAll('.quick-action');
+
+        // 等级名称
+        const levelNames = [
+            "初学乍练", "略有所成", "驾轻就熟", "融会贯通",
+            "炉火纯青", "登峰造极", "出神入化", "一代宗师", "武圣级别"
+        ];
+
+        // 初始化游戏
+        function initGame() {
+            // 检查本地存储是否有保存的游戏
+            const savedGame = localStorage.getItem('wuxiaGameSave');
+            if (savedGame) {
+                try {
+                    const parsedData = JSON.parse(savedGame);
+                    Object.assign(gameData, parsedData);
+                    gameData.isInitialized = true;
+                    updatePlayerStats();
+                    addToOutput(`欢迎回来，${gameData.player.name}！你现在位于${gameData.player.location}。`);
+                    showLocationInfo();
+                    return;
+                } catch (e) {
+                    console.error("加载存档失败", e);
+                }
             }
-            return b;
         }
-        
-        // 页面交互逻辑
-        document.addEventListener('DOMContentLoaded', () => {
-            const numberInput = document.getElementById('number');
-            const calculateBtn = document.getElementById('calculateBtn');
-            const resultDiv = document.getElementById('result');
-            const resultText = document.getElementById('resultText');
-            const errorDiv = document.getElementById('error');
-            const errorText = document.getElementById('errorText');
+
+        // 创建角色
+        createCharacter.addEventListener('click', () => {
+            const name = document.getElementById('player-name').value.trim();
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const school = document.getElementById('player-school').value;
+
+            if (!name) {
+                addToOutput("请输入你的江湖名号！");
+                return;
+            }
+
+            gameData.player.name = name;
+            gameData.player.gender = gender;
+            gameData.player.school = school;
+
+            // 根据门派初始技能
+            if (school === "武当") {
+                gameData.player.skills.push({ name: "武当心法", level: 1, experience: 0, maxExperience: 10 });
+                gameData.player.skills.push({ name: "太极剑", level: 1, experience: 0, maxExperience: 10 });
+            } else if (school === "少林") {
+                gameData.player.skills.push({ name: "少林内功", level: 1, experience: 0, maxExperience: 10 });
+                gameData.player.skills.push({ name: "罗汉拳", level: 1, experience: 0, maxExperience: 10 });
+            } else if (school === "峨眉") {
+                gameData.player.skills.push({ name: "峨眉心法", level: 1, experience: 0, maxExperience: 10 });
+                gameData.player.skills.push({ name: "峨眉剑法", level: 1, experience: 0, maxExperience: 10 });
+            } else if (school === "丐帮") {
+                gameData.player.skills.push({ name: "降龙心法", level: 1, experience: 0, maxExperience: 10 });
+                gameData.player.skills.push({ name: "打狗棒法", level: 1, experience: 0, maxExperience: 10 });
+            } else if (school === "魔教") {
+                gameData.player.skills.push({ name: "吸星大法", level: 1, experience: 0, maxExperience: 10 });
+                gameData.player.skills.push({ name: "黑风刀", level: 1, experience: 0, maxExperience: 10 });
+            }
+
+            gameData.isInitialized = true;
+            document.getElementById('creation-form').remove();
             
-            calculateBtn.addEventListener('click', calculate);
-            numberInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') calculate();
+            addToOutput(`恭喜${gender === "男" ? "少侠" : "女侠"}${name}踏入江湖！`);
+            addToOutput(`你选择了加入${school !== "无" ? school + "，从此江湖路远，当恪守门规，光耀师门" : "无门无派，逍遥自在，纵横江湖"}。`);
+            
+            updatePlayerStats();
+            statsPlaceholder.classList.add('hidden');
+            playerStats.classList.remove('hidden');
+            
+            showLocationInfo();
+            
+            // 自动保存
+            saveGame();
+        });
+
+        // 处理命令提交
+        submitCommand.addEventListener('click', processCommand);
+        playerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processCommand();
+        });
+
+        // 快捷操作
+        quickActions.forEach(button => {
+            button.addEventListener('click', () => {
+                const command = button.getAttribute('data-command');
+                playerInput.value = command;
+                processCommand();
+            });
+        });
+
+        // 处理玩家命令
+        function processCommand() {
+            if (!gameData.isInitialized) {
+                addToOutput("请先创建你的角色才能开始游戏！");
+                return;
+            }
+
+            const command = playerInput.value.trim().toLowerCase();
+            playerInput.value = "";
+
+            if (!command) return;
+
+            // 解析命令
+            const parts = command.split(' ');
+            const mainCmd = parts[0];
+            const target = parts.slice(1).join(' ');
+
+            // 处理命令
+            switch (mainCmd) {
+                case 'look':
+                case '查看':
+                    if (target) {
+                        lookAt(target);
+                    } else {
+                        showLocationInfo();
+                    }
+                    break;
+                case 'train':
+                case '修炼':
+                    trainSkill(target);
+                    break;
+                case 'task':
+                case '任务':
+                    if (target === '接受' || target === '接') {
+                        acceptTask();
+                    } else {
+                        showAvailableTasks();
+                    }
+                    break;
+                case 'inventory':
+                case '背包':
+                    showInventory();
+                    break;
+                case 'skills':
+                case '武功':
+                    showSkills();
+                    break;
+                case 'go':
+                case '去':
+                case '移动':
+                    moveTo(target);
+                    break;
+                case 'talk':
+                case '说话':
+                case '交谈':
+                    talkTo(target);
+                    break;
+                case 'help':
+                case '帮助':
+                    showHelp();
+                    break;
+                case 'save':
+                case '保存':
+                    saveGame();
+                    addToOutput("游戏已保存！");
+                    break;
+                case 'quit':
+                case '退出':
+                    if (confirm("确定要退出游戏吗？当前进度将会保存。")) {
+                        saveGame();
+                        addToOutput("你已退出游戏，下次再见！");
+                    }
+                    break;
+                default:
+                    addToOutput(`不懂你在说什么，输入 "help" 查看可用指令。`);
+            }
+
+            // 每执行3个命令，时间推进1小时
+            gameData.time.hour = (gameData.time.hour + 1) % 12;
+            gameTime.textContent = gameData.time.getTimeString();
+
+            // 自动保存
+            saveGame();
+        }
+
+        // 显示当前地点信息
+        function showLocationInfo() {
+            const loc = gameData.locations[gameData.player.location];
+            addToOutput(`【${gameData.player.location}】`);
+            addToOutput(loc.description);
+            addToOutput(`附近可见：${loc.npcs.join('、')}`);
+            addToOutput(`出口：${loc.exits.join(' | ')}`);
+        }
+
+        // 查看特定目标
+        function lookAt(target) {
+            const loc = gameData.locations[gameData.player.location];
+            
+            if (loc.npcs.includes(target)) {
+                let description = "";
+                switch(target) {
+                    case "村长":
+                        description = "一位白发苍苍的老者，脸上布满皱纹，眼神却很有神。他似乎知道很多关于这个地区的事情。";
+                        break;
+                    case "酒馆老板":
+                        description = "一个身材微胖的中年男人，总是笑容满面，对来往的江湖人士都很热情。";
+                        break;
+                    case "铁匠":
+                        description = "肌肉发达的壮汉，身上沾满了铁屑，正在熔炉旁忙碌着，能打造一些基础兵器。";
+                        break;
+                    case "野兔":
+                        description = "一只小巧可爱的野兔，正在林中觅食，看到人会惊慌逃窜。";
+                        break;
+                    case "野狼":
+                        description = "一只眼神凶狠的野狼，露出尖利的牙齿，似乎对陌生人充满敌意。";
+                        break;
+                    default:
+                        description = `这是${target}，看起来没什么特别的。`;
+                }
+                addToOutput(`你仔细观察了${target}：${description}`);
+            } else {
+                addToOutput(`这里没有${target}。`);
+            }
+        }
+
+        // 修炼技能
+        function trainSkill(skillName) {
+            if (gameData.player.stamina < 5) {
+                addToOutput("你太累了，需要休息恢复体力才能继续修炼！");
+                return;
+            }
+
+            // 消耗体力
+            gameData.player.stamina = Math.max(0, gameData.player.stamina - 5);
+            
+            let skill;
+            if (skillName) {
+                skill = gameData.player.skills.find(s => s.name.toLowerCase().includes(skillName));
+            } else {
+                // 默认修炼第一个技能
+                skill = gameData.player.skills[0];
+            }
+
+            if (!skill) {
+                addToOutput(`你不会这项武功，无法修炼！`);
+                return;
+            }
+
+            // 增加经验
+            const expGain = Math.floor(Math.random() * 3) + 1; // 1-3点经验
+            skill.experience += expGain;
+            
+            addToOutput(`你开始修炼${skill.name}...`);
+            addToOutput(`经过一番苦练，你的${skill.name}进步了，获得了${expGain}点经验！`);
+
+            // 检查是否升级
+            if (skill.experience >= skill.maxExperience) {
+                skill.level += 1;
+                skill.experience -= skill.maxExperience;
+                skill.maxExperience = Math.floor(skill.maxExperience * 1.5);
+                
+                addToOutput(`恭喜！你的${skill.name}突破到了第${skill.level}级！`);
+                
+                // 技能升级可能提升玩家等级
+                checkPlayerLevelUp();
+            }
+
+            updatePlayerStats();
+        }
+
+        // 检查玩家是否升级
+        function checkPlayerLevelUp() {
+            const totalSkillLevels = gameData.player.skills.reduce((sum, skill) => sum + skill.level, 0);
+            const requiredForLevel = gameData.player.level * 5;
+            
+            if (totalSkillLevels >= requiredForLevel) {
+                gameData.player.level += 1;
+                gameData.player.maxForce += 5;
+                gameData.player.force = gameData.player.maxForce;
+                gameData.player.maxStamina += 10;
+                gameData.player.stamina = gameData.player.maxStamina;
+                
+                // 更新等级名称
+                gameData.player.levelName = levelNames[Math.min(gameData.player.level - 1, levelNames.length - 1)];
+                
+                addToOutput(`恭喜！你突破瓶颈，晋升为${gameData.player.levelName}（等级${gameData.player.level}）！`);
+                addToOutput(`你的内力和体力都得到了提升！`);
+            }
+        }
+
+        // 显示可用任务
+        function showAvailableTasks() {
+            if (gameData.player.location === "新手村") {
+                addToOutput("当前可接任务：");
+                addToOutput("1. 【村长的请求】帮助村长找回丢失的羊群（适合新手）");
+                addToOutput("2. 【酒馆老板的烦恼】清除酒馆附近的老鼠（简单）");
+                addToOutput("输入 'task 接受 1' 或 '任务 接 2' 来接受相应任务");
+            } else if (gameData.player.location === "青石镇") {
+                addToOutput("当前可接任务：");
+                addToOutput("1. 【捕头的委托】协助抓捕逃犯（中等难度）");
+                addToOutput("2. 【杂货商的需求】去小树林采集10株草药（简单）");
+                addToOutput("输入 'task 接受 1' 或 '任务 接 2' 来接受相应任务");
+            } else {
+                addToOutput("这里没有可接的任务，去镇上看看吧。");
+            }
+        }
+
+        // 接受任务
+        function acceptTask() {
+            const parts = playerInput.value.trim().split(' ');
+            const taskNum = parseInt(parts[parts.length - 1]);
+            
+            if (isNaN(taskNum)) {
+                addToOutput("请指定要接受的任务编号，例如 'task 接受 1'");
+                return;
+            }
+            
+            let task;
+            if (gameData.player.location === "新手村") {
+                switch(taskNum) {
+                    case 1:
+                        task = {
+                            id: 1,
+                            name: "村长的请求",
+                            description: "帮助村长找回丢失的羊群，羊群可能跑到了东边的小树林里。",
+                            reward: "银两20两，经验10点",
+                            completed: false
+                        };
+                        break;
+                    case 2:
+                        task = {
+                            id: 2,
+                            name: "酒馆老板的烦恼",
+                            description: "清除酒馆附近的老鼠，还客人一个干净的环境。",
+                            reward: "银两10两，体力恢复药剂1瓶",
+                            completed: false
+                        };
+                        break;
+                    default:
+                        addToOutput("没有这个任务！");
+                        return;
+                }
+            } else if (gameData.player.location === "青石镇") {
+                switch(taskNum) {
+                    case 1:
+                        task = {
+                            id: 3,
+                            name: "捕头的委托",
+                            description: "协助抓捕逃犯张三，据说他藏匿在南边的官道附近。",
+                            reward: "银两50两，武功经验20点",
+                            completed: false
+                        };
+                        break;
+                    case 2:
+                        task = {
+                            id: 4,
+                            name: "杂货商的需求",
+                            description: "去小树林采集10株草药，杂货商需要用来制作丹药。",
+                            reward: "银两30两，内力恢复丹2颗",
+                            completed: false
+                        };
+                        break;
+                    default:
+                        addToOutput("没有这个任务！");
+                        return;
+                }
+            } else {
+                addToOutput("这里没有可接的任务，去镇上看看吧。");
+                return;
+            }
+            
+            gameData.player.tasks.push(task);
+            addToOutput(`你接受了任务【${task.name}】`);
+            addToOutput(`任务描述：${task.description}`);
+            addToOutput(`任务奖励：${task.reward}`);
+        }
+
+        // 显示背包
+        function showInventory() {
+            if (gameData.player.inventory.length === 0) {
+                addToOutput("你的背包是空的。");
+                return;
+            }
+            
+            addToOutput("【你的背包】");
+            gameData.player.inventory.forEach((item, index) => {
+                addToOutput(`${index + 1}. ${item.name} - ${item.description}`);
+            });
+        }
+
+        // 显示武功
+        function showSkills() {
+            addToOutput("【你的武功】");
+            gameData.player.skills.forEach(skill => {
+                const progress = Math.floor((skill.experience / skill.maxExperience) * 100);
+                addToOutput(`${skill.name} (${skill.level}级) - 熟练度：${progress}%`);
+            });
+        }
+
+        // 移动到其他地点
+        function moveTo(location) {
+            const currentLoc = gameData.locations[gameData.player.location];
+            
+            // 解析出口
+            let targetLoc = null;
+            currentLoc.exits.forEach(exit => {
+                const parts = exit.split('->').map(p => p.trim());
+                if (location.includes(parts[1]) || parts[0].toLowerCase() === location) {
+                    targetLoc = parts[1];
+                }
             });
             
-            function calculate() {
-                // 重置显示状态
-                resultDiv.classList.add('hidden');
-                errorDiv.classList.add('hidden');
+            if (targetLoc && gameData.locations[targetLoc]) {
+                gameData.player.location = targetLoc;
+                addToOutput(`你朝着${location}的方向出发了...`);
+                showLocationInfo();
                 
-                const inputValue = numberInput.value.trim();
-                
-                // 验证输入
-                if (!inputValue) {
-                    showError('请输入一个整数');
-                    return;
-                }
-                
-                const num = parseInt(inputValue, 10);
-                
-                if (isNaN(num) || num < 0) {
-                    showError('请输入一个有效的非负整数');
-                    return;
-                }
-                
-                // 对于较大的数值，使用优化版本避免性能问题
-                let result;
-                if (num > 30) {
-                    result = fibonacciOptimized(num);
-                } else {
-                    result = fibonacci(num);
-                }
-                
-                // 显示结果
-                resultText.textContent = `斐波那契数列第 ${num} 项是: ${result}`;
-                resultDiv.classList.remove('hidden');
-                resultDiv.className = 'p-4 rounded-lg border border-green-200 bg-green-50 transition-all duration-300';
+                // 移动消耗体力
+                gameData.player.stamina = Math.max(0, gameData.player.stamina - 3);
+                updatePlayerStats();
+            } else {
+                addToOutput(`无法前往${location}，请检查方向是否正确。`);
+            }
+        }
+
+        // 与NPC交谈
+        function talkTo(npc) {
+            const loc = gameData.locations[gameData.player.location];
+            
+            if (!loc.npcs.includes(npc)) {
+                addToOutput(`这里没有${npc}，无法交谈。`);
+                return;
             }
             
-            function showError(message) {
-                errorText.textContent = message;
-                errorDiv.classList.remove('hidden');
-                
-                // 添加抖动动画效果
-                errorDiv.classList.add('animate-shake');
-                setTimeout(() => {
-                    errorDiv.classList.remove('animate-shake');
-                }, 500);
+            let dialogue = "";
+            switch(npc) {
+                case "村长":
+                    dialogue = "年轻人，欢迎来到我们村子！最近不太平，东边的树林里出现了野狼，连我的羊群都被吓跑了，如果你能帮忙找回来，我会好好酬谢你的。";
+                    break;
+                case "酒馆老板":
+                    dialogue = "客官，里面请！要喝点什么？最近店里闹老鼠，真是让人头疼啊...";
+                    break;
+                case "铁匠":
+                    dialogue = "想要打造什么兵器？我这里可以做些基础的刀枪剑戟，如果你有好的材料，我也能帮你打造更厉害的家伙！";
+                    break;
+                case "野兔":
+                    dialogue = "野兔被你吓到了，一溜烟跑掉了，根本不理你。";
+                    break;
+                case "野狼":
+                    dialogue = "野狼对着你发出低沉的咆哮，似乎准备攻击你！";
+                    break;
+                default:
+                    dialogue = `${npc}对你点了点头，说道："这位江湖朋友，幸会幸会！"`;
             }
-        });
+            
+            addToOutput(`【与${npc}交谈】`);
+            addToOutput(`${npc}：${dialogue}`);
+        }
+
+        // 显示帮助信息
+        function showHelp() {
+            addToOutput("【常用指令】");
+            addToOutput("look/查看 [目标] - 查看当前场景或特定目标");
+            addToOutput("train/修炼 [武功] - 修炼指定武功，提升熟练度");
+            addToOutput("task/任务 [接受 编号] - 查看或接受任务");
+            addToOutput("inventory/背包 - 查看背包物品");
+            addToOutput("skills/武功 - 查看已会的武功");
+            addToOutput("go/去/移动 [方向/地点] - 移动到其他地点");
+            addToOutput("talk/交谈 [NPC名称] - 与NPC对话");
+            addToOutput("save/保存 - 保存游戏进度");
+            addToOutput("help/帮助 - 查看帮助信息");
+            addToOutput("quit/退出 - 退出游戏");
+        }
+
+        // 更新玩家状态显示
+        function updatePlayerStats() {
+            document.getElementById('stat-name').textContent = gameData.player.name;
+            document.getElementById('stat-school').textContent = gameData.player.school;
+            document.getElementById('stat-level').textContent = `${gameData.player.level} (${gameData.player.levelName})`;
+            document.getElementById('stat-force').textContent = `${gameData.player.force}/${gameData.player.maxForce}`;
+            document.getElementById('stat-stamina').textContent = `${gameData.player.stamina}/${gameData.player.maxStamina}`;
+            document.getElementById('stat-money').textContent = `${gameData.player.money}两`;
+            
+            // 显示第一个武功
+            document.getElementById('stat-skills').textContent = 
+                `${gameData.player.skills[0].name} (${gameData.player.skills[0].level}级)`;
+        }
+
+        // 添加内容到游戏输出区
+        function addToOutput(text) {
+            const p = document.createElement('p');
+            p.className = 'mb-2';
+            p.textContent = text;
+            gameOutput.appendChild(p);
+            
+            // 滚动到底部
+            gameOutput.scrollTop = gameOutput.scrollHeight;
+        }
+
+        // 保存游戏
+        function saveGame() {
+            localStorage.setItem('wuxiaGameSave', JSON.stringify(gameData));
+        }
+
+        // 初始化游戏
+        window.addEventListener('DOMContentLoaded', initGame);
     </script>
 </body>
 </html>
